@@ -4,156 +4,333 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ancêtres &amp; IA · Lire les actes anciens avec l'IA, et vérifier ce qu'elle dit</title>
-<meta name="description" content="Tutos gratuits en français pour utiliser l'IA dans sa généalogie : lire un acte ancien, traduire le latin, retrouver un lieu sur les cartes anciennes. Liste d'attente du premier guide.">
+<meta name="description" content="Un outil gratuit pour savoir où chercher un ancêtre (archives, registres, cartes anciennes) et un prompt pour lire l'acte avec l'IA sans recopier ses erreurs. Tutos en français.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* Polices hébergées sur le site (licence SIL OFL 1.1, voir fonts/), sans appel à Google Fonts. */
+  @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/atkinson-hyperlegible-400.woff2") format("woff2"); }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-style: italic; font-weight: 400; font-display: swap; src: url("fonts/atkinson-hyperlegible-400-italic.woff2") format("woff2"); }
+  @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/atkinson-hyperlegible-700.woff2") format("woff2"); }
+  @font-face { font-family: "Fraunces"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/fraunces-variable.woff2") format("woff2"); }
+  @font-face { font-family: "Fraunces"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("fonts/fraunces-variable-italic.woff2") format("woff2"); }
   :root {
-    --bg: #faf8f5; --ink: #1c2421; --muted: #5b6662; --line: #dfe4e1;
-    --brand: #7a4b2a; --brand-ink: #ffffff; --card: #ffffff; --accent: #f4ece4;
+    --paper: #f6f0e2; --paper-2: #ede3cc; --card: #fffdf7; --ink: #231c16; --muted: #5c5247;
+    --green: #1f4d43; --green-deep: #163a32; --ochre: #d9a441; --ochre-soft: #f3dfae; --wax: #a63a2b;
+    --line: #d8ccb2;
+    --display: "Fraunces", Georgia, "Times New Roman", serif;
+    --text: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --r: 14px;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.55; }
-  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
-  header { padding: 18px 0; border-bottom: 1px solid var(--line); background: var(--card); }
-  header .wrap { display: flex; justify-content: space-between; align-items: center; }
-  .logo { font-weight: 700; letter-spacing: -0.01em; }
-  .logo span { color: var(--brand); }
-  .hero { padding-top: 56px; padding-bottom: 40px; }
-  .tag { display: inline-block; background: var(--accent); color: var(--brand); font-weight: 600; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; }
-  h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.15; letter-spacing: -0.02em; margin: 16px 0 14px; }
-  .lead { font-size: 1.15rem; color: var(--muted); max-width: 640px; margin: 0 0 28px; }
-  form.signup { display: flex; gap: 10px; flex-wrap: wrap; max-width: 560px; }
-  form.signup input[type=email] { flex: 1 1 260px; padding: 14px 16px; font-size: 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
-  form.signup button { padding: 14px 20px; font-size: 1rem; font-weight: 600; border: 0; border-radius: 10px; background: var(--brand); color: var(--brand-ink); cursor: pointer; }
-  form.signup button:hover { filter: brightness(1.08); }
-  .consent { font-size: 0.85rem; color: var(--muted); margin-top: 10px; max-width: 560px; }
-  .consent label { display: flex; gap: 8px; align-items: flex-start; }
-  .note { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }
-  section { padding: 36px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 1.45rem; letter-spacing: -0.01em; margin: 0 0 18px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
-  .card h3 { margin: 0 0 6px; font-size: 1.02rem; }
-  .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
-  ol.recipes { columns: 2; column-gap: 32px; padding-left: 20px; margin: 0; }
-  ol.recipes li { break-inside: avoid; margin-bottom: 8px; }
-  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .before { border-left: 4px solid #c9a227; }
-  .after { border-left: 4px solid var(--brand); }
-  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
-  summary { font-weight: 600; cursor: pointer; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--text); font-size: 1.125rem; line-height: 1.6; color: var(--ink); background: var(--paper); }
+  a { color: var(--green); }
+  :focus-visible { outline: 3px solid var(--wax); outline-offset: 3px; }
+  .dark :focus-visible { outline-color: var(--ochre); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .narrow { max-width: 760px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; margin: 0; font-variation-settings: "opsz" 96; }
+  h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); margin-bottom: 18px; }
+  h3 { font-size: 1.3rem; font-variation-settings: "opsz" 24; }
+  p { margin: 0 0 14px; }
+  .skip { position: absolute; left: -9999px; } .skip:focus { left: 16px; top: 16px; background: var(--ochre); color: var(--ink); padding: 8px 12px; z-index: 10; }
+
+  /* En-tête */
+  .dark { background: var(--green); color: var(--paper); }
+  .top .wrap { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; padding-bottom: 16px; gap: 16px; }
+  .logo { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; font-family: var(--display); font-weight: 650; font-size: 1.4rem; letter-spacing: -0.01em; }
+  .logo svg { width: 40px; height: 40px; flex: none; }
+  .logo em { font-style: italic; color: var(--ochre); font-weight: 500; }
+  .top nav { display: flex; gap: 22px; align-items: center; font-weight: 700; font-size: 1rem; }
+  .top nav a { color: var(--paper); text-decoration: none; }
+  .top nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .top nav .pill { background: var(--ochre); color: var(--ink); padding: 9px 16px; border-radius: 999px; }
+  .top nav .pill:hover { text-decoration: none; filter: brightness(1.06); }
+  @media (max-width: 640px) { .top nav .hide-sm { display: none; } }
+
+  /* Hero */
+  .hero { padding: 48px 0 64px; position: relative; overflow: hidden; }
+  .hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+  .kicker { display: inline-block; font-weight: 700; font-size: 0.95rem; color: var(--ochre); letter-spacing: 0.02em; margin-bottom: 14px; }
+  .hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+  .hero h1 em { font-style: italic; font-weight: 500; color: var(--ochre); }
+  .hero .lead { font-size: 1.2rem; margin: 20px 0 28px; max-width: 580px; color: #e9e1cf; }
+  .btns { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 14px 22px; font-weight: 700; font-size: 1.05rem; border-radius: 12px; text-decoration: none; border: 2px solid transparent; }
+  .btn-main { background: var(--ochre); color: var(--ink); }
+  .btn-main:hover { filter: brightness(1.06); }
+  .btn-ghost { border-color: rgba(246,240,226,.55); color: var(--paper); }
+  .btn-ghost:hover { border-color: var(--paper); }
+
+  /* Fiche décorative du hero : un registre stylisé, sans texte lisible inventé */
+  .fiche { background: var(--card); color: var(--ink); border-radius: 18px; padding: 22px 22px 18px; box-shadow: 0 18px 40px rgba(0,0,0,.25); transform: rotate(1.2deg); }
+  .fiche .row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 1rem; }
+  .fiche .row:last-child { border-bottom: 0; }
+  .fiche .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: var(--paper); display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+  .fiche .row b { font-weight: 700; }
+  .fiche .row span.q { margin-left: auto; font-size: .85rem; color: var(--muted); }
+  .fiche h3 { font-size: 1.1rem; margin-bottom: 6px; color: var(--green); }
+  .ligne { height: 9px; border-radius: 6px; background: var(--paper-2); margin: 7px 0; }
+  .ligne.hl { background: linear-gradient(90deg, var(--ochre-soft) 0 62%, var(--paper-2) 62%); }
+
+  /* Sections */
+  section { padding: 64px 0; }
+  .alt { background: var(--paper-2); }
+  .intro { font-size: 1.15rem; color: var(--muted); max-width: 720px; margin-bottom: 28px; }
+
+  /* Outil */
+  .outil { background: var(--card); border: 2px solid var(--green); border-radius: 20px; padding: 28px; box-shadow: 6px 6px 0 var(--green); }
+  .champs { display: grid; grid-template-columns: 1.4fr 0.8fr 1fr; gap: 16px; align-items: end; }
+  .champ label { display: block; font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+  .champ .aide { font-weight: 400; color: var(--muted); font-size: .9rem; }
+  .champ input, .champ select { width: 100%; padding: 13px 14px; font-size: 1.05rem; font-family: inherit; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  .champ input:focus, .champ select:focus { border-color: var(--green); outline: none; box-shadow: 0 0 0 3px var(--ochre-soft); }
+  .combo { position: relative; }
+  .suggest { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 4px 0 0; padding: 4px; list-style: none; background: #fff; border: 2px solid var(--green); border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.12); max-height: 280px; overflow: auto; }
+  .suggest li { padding: 9px 10px; border-radius: 7px; cursor: pointer; font-size: 1rem; }
+  .suggest li[aria-selected=true], .suggest li:hover { background: var(--ochre-soft); }
+  .suggest li small { color: var(--muted); }
+  .repli { margin-top: 12px; font-size: .95rem; color: var(--muted); }
+  .repli select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: #fff; max-width: 100%; }
+  .resultat { margin-top: 28px; display: none; }
+  .resultat.on { display: block; }
+  .etapes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .etape { border: 1px solid var(--line); border-radius: var(--r); padding: 20px; background: var(--paper); }
+  .etape h3 { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; }
+  .etape h3 .n { font-family: var(--text); font-size: .85rem; font-weight: 700; background: var(--green); color: var(--paper); border-radius: 999px; padding: 2px 10px; flex: none; }
+  .etape p, .etape li { font-size: 1rem; }
+  .etape ul { margin: 0 0 10px; padding-left: 20px; }
+  .etape li { margin-bottom: 6px; }
+  .etape .lien { display: inline-block; margin: 4px 10px 6px 0; padding: 9px 14px; border-radius: 10px; background: var(--green); color: var(--paper); font-weight: 700; text-decoration: none; font-size: .98rem; }
+  .etape .lien:hover { background: var(--green-deep); }
+  .etape .lien.sec { background: transparent; color: var(--green); border: 2px solid var(--green); }
+  .etape .petit { font-size: .88rem; color: var(--muted); }
+  .attention { border-left: 4px solid var(--wax); background: #fbf1ec; padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: .98rem; margin: 10px 0; }
+  .large { grid-column: 1 / -1; }
+  .prompt { background: var(--ink); color: #f3ead6; border-radius: 12px; padding: 16px 18px; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: .9rem; line-height: 1.55; white-space: pre-wrap; max-height: 360px; overflow: auto; margin: 0 0 12px; }
+  .copier { font: inherit; font-weight: 700; font-size: 1rem; padding: 11px 18px; border-radius: 10px; border: 0; background: var(--ochre); color: var(--ink); cursor: pointer; }
+  .copier:hover { filter: brightness(1.05); }
+  .verif { counter-reset: v; list-style: none; padding: 0; margin: 0; }
+  .verif li { counter-increment: v; position: relative; padding-left: 34px; margin-bottom: 10px; }
+  .verif li::before { content: counter(v); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--green); color: var(--green); font-weight: 700; font-size: .8rem; display: grid; place-items: center; }
+  .confidentialite { font-size: .88rem; color: var(--muted); margin-top: 18px; }
+  @media (max-width: 860px) { .champs, .etapes { grid-template-columns: 1fr; } .hero .wrap { grid-template-columns: 1fr; } .fiche { transform: none; } }
+
+  /* Texte courant */
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  @media (max-width: 760px) { .deux { grid-template-columns: 1fr; } }
+  .qui { display: grid; grid-template-columns: 88px 1fr; gap: 22px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px; }
+  .qui svg { width: 88px; height: 88px; }
+
+  /* Formulaire */
+  .cta { padding: 64px 0 72px; }
+  .cta h2 { color: var(--paper); }
+  .cta p.lead { color: #e9e1cf; max-width: 620px; }
+  .formbox { background: var(--card); color: var(--ink); border-radius: 18px; padding: 24px; max-width: 640px; margin-top: 22px; }
+  form.signup { display: flex; gap: 10px; flex-wrap: wrap; }
+  .consent { font-size: .92rem; color: var(--muted); margin-top: 12px; flex-basis: 100%; }
+  .consent label { display: flex; gap: 10px; align-items: flex-start; }
+  .consent input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--green); }
+  .note { font-size: .95rem; margin-top: 12px; color: #e9e1cf; }
+
+  /* FAQ */
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 10px; }
+  summary { font-weight: 700; cursor: pointer; }
   details p { color: var(--muted); margin: 10px 0 0; }
-  .cta { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
-  footer { padding: 28px 0 40px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); }
+
+  footer { padding: 32px 0 44px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
   footer a { color: var(--muted); }
-  .thanks { display: none; background: var(--accent); color: var(--brand); padding: 14px 16px; border-radius: 10px; font-weight: 600; max-width: 560px; }
-  @media (max-width: 640px) { ol.recipes { columns: 1; } .compare { grid-template-columns: 1fr; } }
-  .btn { display: inline-block; padding: 14px 20px; font-weight: 600; border-radius: 10px; background: var(--brand); color: var(--brand-ink); text-decoration: none; }
+
   /* Formulaire Brevo : on garde notre style */
-  .sib-form, #sib-form-container, #sib-container { padding: 0 !important; margin: 0 !important; background: transparent !important; border: 0 !important; max-width: 560px; text-align: left !important; font-family: inherit !important; }
+  .sib-form, #sib-form-container, #sib-container { padding: 0 !important; margin: 0 !important; background: transparent !important; border: 0 !important; text-align: left !important; font-family: inherit !important; }
   #sib-form .field { flex: 1 1 260px; padding: 0 !important; margin: 0 !important; }
   #sib-form .entry__field { border: 0 !important; background: transparent !important; box-shadow: none !important; margin: 0 !important; }
-  #sib-form input.input { width: 100%; padding: 14px 16px !important; font-size: 1rem !important; border: 1px solid var(--line) !important; border-radius: 10px !important; background: var(--card) !important; height: auto !important; font-family: inherit !important; color: var(--ink); }
-  #sib-form button { padding: 14px 20px !important; font-size: 1rem !important; font-weight: 600 !important; border: 0 !important; border-radius: 10px !important; background: var(--brand) !important; color: var(--brand-ink) !important; cursor: pointer; font-family: inherit !important; margin: 0 !important; }
-  #sib-form .entry__error { font-size: 0.85rem; color: #8a1c1c; }
+  #sib-form input.input { width: 100%; padding: 14px 16px !important; font-size: 1.05rem !important; border: 2px solid var(--line) !important; border-radius: 10px !important; background: #fff !important; height: auto !important; font-family: inherit !important; color: var(--ink); }
+  #sib-form input.input:focus { border-color: var(--green) !important; outline: none; }
+  #sib-form button { padding: 14px 22px !important; font-size: 1.05rem !important; font-weight: 700 !important; border: 0 !important; border-radius: 10px !important; background: var(--green) !important; color: var(--paper) !important; cursor: pointer; font-family: inherit !important; margin: 0 !important; }
+  #sib-form button:hover { background: var(--green-deep) !important; }
   #sib-form .sib-form-block, #sib-form .form__entry, #sib-form .entry__field { width: 100% !important; max-width: none !important; padding: 0 !important; }
   .input--hidden { display: none !important; }
   .sib-form-message-panel { display: none; }
-  .msg { max-width: 560px; padding: 14px 16px; border-radius: 10px; font-weight: 600; margin-bottom: 12px; border: 0 !important; font-family: inherit !important; }
-  .msg-ok { background: var(--accent); color: var(--brand); }
-  .msg-err { background: #fdecec; color: #8a1c1c; }
-  .hint { flex-basis: 100%; margin: 0; color: #8a1c1c; font-size: 0.9rem; font-weight: 600; }
+  .msg { padding: 14px 16px; border-radius: 10px; font-weight: 700; margin-bottom: 12px; border: 0 !important; font-family: inherit !important; }
+  .msg-ok { background: var(--ochre-soft); color: var(--green-deep); }
+  .msg-err { background: #fbe3dd; color: #7d2216; }
+  .hint { flex-basis: 100%; margin: 0; color: #7d2216; font-size: .95rem; font-weight: 700; }
   .hint:empty { display: none; }
-  #sib-form .btnwrap { width: auto !important; flex: 0 0 auto; padding: 0 !important; }
-  #sib-form button svg { width: 16px; height: 16px; fill: currentColor; vertical-align: -2px; margin-right: 6px; }
 </style>
 <!-- GoatCounter (sans cookie) : remplacer GOATCOUNTER_CODE par le code du compteur, puis décommenter
 <script data-goatcounter="https://GOATCOUNTER_CODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 -->
 </head>
 <body>
+<a class="skip" href="#outil">Aller à l'outil</a>
 
-<header>
+<header class="top dark">
   <div class="wrap">
-    <div class="logo">Ancêtres <span>&amp; IA</span></div>
-    <a href="#inscription" style="color: var(--brand); font-weight: 600; text-decoration: none;">Liste d'attente</a>
+    <a class="logo" href="./" aria-label="Ancêtres et IA, accueil">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="15" fill="#f6f0e2"/><path d="M32 43 V33 M17 33 H47 M17 33 V25 M47 33 V25" fill="none" stroke="#1f4d43" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="47" r="6.5" fill="#1f4d43"/><circle cx="17" cy="19" r="6.5" fill="#1f4d43"/><circle cx="47" cy="19" r="7.5" fill="#d9a441" stroke="#1f4d43" stroke-width="2.5"/><path d="M43.6 19.2 l2.4 2.4 l4.4 -4.8" fill="none" stroke="#1f4d43" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Ancêtres <em>&amp; IA</em></span>
+    </a>
+    <nav aria-label="Navigation">
+      <a class="hide-sm" href="#outil">L'outil</a>
+      <a class="hide-sm" href="#methode">La méthode</a>
+      <a class="pill" href="#inscription">Liste d'attente</a>
+    </nav>
   </div>
 </header>
 
 <main>
-  <div class="wrap hero">
-    <span class="tag">Guide en préparation</span>
-    <h1>Lire les actes anciens de sa famille avec l'IA, et vérifier ce qu'elle dit</h1>
-    <p class="lead">Je débute en généalogie et je teste l'IA sur ma propre famille. Je publie au fur et à mesure ce qui marche et ce qui rate, avec les vrais actes, les vrais prompts et les erreurs de l'IA. Inscrivez-vous pour recevoir les tutos et être prévenu de la sortie du premier guide.</p>
+  <div class="hero dark">
+    <div class="wrap">
+      <div>
+        <span class="kicker">Généalogie, archives et IA, en français</span>
+        <h1>Lire les actes anciens de sa famille avec l'IA, <em>et vérifier ce qu'elle dit</em></h1>
+        <p class="lead">Je débute en généalogie et je teste l'IA sur ma propre famille. Ici, un outil gratuit pour savoir où chercher un acte, et bientôt des tutos avec les vrais actes, les vrais prompts et les erreurs de l'IA.</p>
+        <div class="btns">
+          <a class="btn btn-main" href="#outil">Trouver où chercher</a>
+          <a class="btn btn-ghost" href="#inscription">Recevoir les tutos</a>
+        </div>
+      </div>
+      <div class="fiche" aria-hidden="true">
+        <h3>Votre feuille de route</h3>
+        <div class="row"><span class="num">1</span><b>Le bon site d'archives</b><span class="q">selon la commune</span></div>
+        <div class="row"><span class="num">2</span><b>Le bon registre</b><span class="q">selon l'époque</span></div>
+        <div class="row"><span class="num">3</span><b>La commune sur Cassini</b><span class="q">XVIIIe siècle</span></div>
+        <div class="row"><span class="num">4</span><b>Un prompt pour lire l'acte</b><span class="q">à coller dans l'IA</span></div>
+        <div class="ligne"></div><div class="ligne hl"></div><div class="ligne" style="width:70%"></div>
+      </div>
+    </div>
+  </div>
 
-    <!-- FORMULAIRE D'INSCRIPTION (Brevo, double confirmation). Envoi par le petit script en bas de page (fetch no-cors).
-         À faire avant publication : remplacer https://c551788d.sibforms.com/serve/MUIFAKur70My0EInwVgoHeb_XkYJa_ByUtZl1mat6ThA1gzOlzetfXZDZ5JYTGn7-NYQVCp-aL59v8NNvaW3w3eeDOaP0gSnd1SiUtz-j999WmLs5z16ql6xRuMmEZgjE6AnQ1l813WRg8_iPCkqSfGRuQIdiQOLvIin0IYiSeqLrWfh8zd_6STwrC6S0fzq2yYfzspRFWUqmMff5w== par l'adresse « serve » du formulaire Brevo
-         de la liste Ancêtres & IA. -->
-    <div class="sib-form" id="inscription">
-      <div id="sib-form-container" class="sib-form-container">
-        <div id="error-message" role="alert" aria-atomic="true" class="sib-form-message-panel msg msg-err">
-          <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">L'inscription n'a pas pu être enregistrée. Vérifiez votre adresse et réessayez.</span></div>
+  <section id="outil">
+    <div class="wrap">
+      <h2>Par où commencer ?</h2>
+      <p class="intro">Indiquez la commune où vivait votre ancêtre et une année approximative. L'outil vous dit où sont les registres en ligne, lesquels ouvrir, et vous prépare un prompt pour faire lire l'acte par une IA.</p>
+
+      <div class="outil">
+        <form id="f-outil" class="champs" autocomplete="off" novalidate>
+          <div class="champ combo">
+            <label for="commune">Commune <span class="aide">(ancienne ou actuelle)</span></label>
+            <input id="commune" type="text" placeholder="Par exemple : Forcalquier" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
+            <ul id="suggest" class="suggest" role="listbox" hidden></ul>
+          </div>
+          <div class="champ">
+            <label for="annee">Année <span class="aide">(environ)</span></label>
+            <input id="annee" type="number" inputmode="numeric" min="1500" max="2025" placeholder="1850">
+          </div>
+          <div class="champ">
+            <label for="evt">Je cherche</label>
+            <select id="evt">
+              <option value="naissance">une naissance ou un baptême</option>
+              <option value="mariage">un mariage</option>
+              <option value="deces">un décès ou une sépulture</option>
+            </select>
+          </div>
+        </form>
+        <p class="repli">Commune introuvable, ou vous ne connaissez que le département ?
+          <select id="dep" aria-label="Choisir un département"><option value="">Choisir un département</option></select>
+        </p>
+
+        <div id="resultat" class="resultat" aria-live="polite"></div>
+        <p class="confidentialite">L'outil tourne dans votre navigateur et n'enregistre rien. Seul le code de la commune choisie est envoyé à l'API publique des communes de l'État (geo.api.gouv.fr), pour centrer les cartes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="methode" class="alt">
+    <div class="wrap">
+      <div class="deux">
+        <div>
+          <h2>Pourquoi ce projet</h2>
+          <p>Les registres paroissiaux et l'état civil sont numérisés et consultables gratuitement sur les sites des Archives départementales. Le plus dur, c'est de les lire : écriture ancienne, orthographe qui change d'un acte à l'autre, latin avant la Révolution dans beaucoup de paroisses.</p>
+          <p>Les IA savent maintenant lire une partie de ces écritures. Mais elles se trompent, et souvent là où ça compte : les noms de famille, les lieux, les dates. Je veux montrer, sur de vrais actes, comment s'en servir sans recopier une erreur dans son arbre.</p>
         </div>
-        <div id="success-message" role="status" aria-atomic="true" class="sib-form-message-panel msg msg-ok">
-          <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">Merci. Un e-mail de confirmation vient de partir : cliquez sur le lien qu'il contient pour valider l'inscription (regardez aussi dans les indésirables).</span></div>
-        </div>
-        <div id="sib-container" class="sib-container--large sib-container--vertical">
-          <form id="sib-form" class="signup" novalidate method="POST" action="https://c551788d.sibforms.com/serve/MUIFAKur70My0EInwVgoHeb_XkYJa_ByUtZl1mat6ThA1gzOlzetfXZDZ5JYTGn7-NYQVCp-aL59v8NNvaW3w3eeDOaP0gSnd1SiUtz-j999WmLs5z16ql6xRuMmEZgjE6AnQ1l813WRg8_iPCkqSfGRuQIdiQOLvIin0IYiSeqLrWfh8zd_6STwrC6S0fzq2yYfzspRFWUqmMff5w==" data-type="subscription">
-            <div class="sib-input sib-form-block field">
-              <div class="form__entry entry_block">
-                <div class="entry__field">
-                  <input class="input" type="email" id="EMAIL" name="EMAIL" autocomplete="email" value="" placeholder="Votre adresse e-mail" aria-label="Adresse e-mail" required>
-                </div>
-              </div>
-            </div>
-            <button type="submit">Me prévenir de la sortie</button>
-            <p id="form-hint" class="hint" role="alert"></p>
-            <div class="consent">
-              <label><input type="checkbox" id="consent"> J'accepte de recevoir les nouveaux tutos et un e-mail à la sortie du guide (2 e-mails par mois au maximum). Désinscription en un clic.</label>
-            </div>
-            <input type="text" name="email_address_check" value="" class="input--hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <input type="hidden" name="locale" value="fr">
-          </form>
+        <div>
+          <h2>Ce que je prépare</h2>
+          <p>Le premier guide portera sur la lecture des actes : préparer l'image, le prompt à utiliser selon le type d'acte (baptême, mariage, sépulture), et surtout la méthode pour vérifier la transcription. J'y comparerai plusieurs outils sur les mêmes actes.</p>
+          <p>Viendront ensuite les cartes anciennes : partir d'un lieu-dit lu dans un acte et le retrouver sur la carte de Cassini, la carte d'état-major ou le cadastre napoléonien.</p>
         </div>
       </div>
     </div>
-    <p class="note">Gratuit, sans engagement.</p>
-  </div>
+  </section>
 
   <section>
+    <div class="wrap narrow">
+      <div class="qui">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#1f4d43"/><path d="M14 40 L32 33 L50 40 L32 47 Z" fill="#d9a441"/><path d="M14 31 L32 24 L50 31 L32 38 Z" fill="none" stroke="#f6f0e2" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22 L32 15 L50 22 L32 29 Z" fill="none" stroke="#f6f0e2" stroke-width="2.5" stroke-linejoin="round" opacity=".6"/></svg>
+        <div>
+          <h2 style="font-size:1.7rem">Qui écrit</h2>
+          <p>Je suis géomaticien depuis 2018 : mon métier, ce sont les cartes et les données géographiques. La généalogie, je la découvre avec ma propre famille, et c'est ce parcours que je raconte ici, avec ce qui marche et ce qui rate.</p>
+          <p style="margin:0">Les cartes anciennes sont la partie que je connais le mieux. Pour la lecture des actes, j'apprends en même temps que vous, et je montre mes vérifications.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta dark" id="inscription">
     <div class="wrap">
-      <h2>Pourquoi ce projet</h2>
-      <p>Les registres paroissiaux et l'état civil sont numérisés et consultables gratuitement sur les sites des Archives départementales. Le plus dur, c'est de les lire : écriture ancienne, orthographe qui change d'un acte à l'autre, latin avant la Révolution dans beaucoup de paroisses.</p>
-      <p>Les IA savent maintenant lire une partie de ces écritures. Mais elles se trompent, et souvent là où ça compte : les noms de famille, les lieux, les dates. Je veux montrer, sur de vrais actes, comment s'en servir sans recopier une erreur dans son arbre.</p>
+      <h2>Recevoir les tutos</h2>
+      <p class="lead">Un e-mail quand un nouveau tuto sort, et un autre à la sortie du premier guide. Deux e-mails par mois au maximum.</p>
+
+      <div class="formbox">
+        <!-- FORMULAIRE D'INSCRIPTION (Brevo, double confirmation, liste id 4). Envoi par le petit script en bas de page (fetch no-cors). -->
+        <div class="sib-form">
+          <div id="sib-form-container" class="sib-form-container">
+            <div id="error-message" role="alert" aria-atomic="true" class="sib-form-message-panel msg msg-err">
+              <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">L'inscription n'a pas pu être enregistrée. Vérifiez votre adresse et réessayez.</span></div>
+            </div>
+            <div id="success-message" role="status" aria-atomic="true" class="sib-form-message-panel msg msg-ok">
+              <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">Merci. Un e-mail de confirmation vient de partir : cliquez sur le lien qu'il contient pour valider l'inscription (regardez aussi dans les indésirables).</span></div>
+            </div>
+            <div id="sib-container" class="sib-container--large sib-container--vertical">
+              <form id="sib-form" class="signup" novalidate method="POST" action="https://c551788d.sibforms.com/serve/MUIFAKur70My0EInwVgoHeb_XkYJa_ByUtZl1mat6ThA1gzOlzetfXZDZ5JYTGn7-NYQVCp-aL59v8NNvaW3w3eeDOaP0gSnd1SiUtz-j999WmLs5z16ql6xRuMmEZgjE6AnQ1l813WRg8_iPCkqSfGRuQIdiQOLvIin0IYiSeqLrWfh8zd_6STwrC6S0fzq2yYfzspRFWUqmMff5w==" data-type="subscription">
+                <div class="sib-input sib-form-block field">
+                  <div class="form__entry entry_block">
+                    <div class="entry__field">
+                      <input class="input" type="email" id="EMAIL" name="EMAIL" autocomplete="email" value="" placeholder="Votre adresse e-mail" aria-label="Adresse e-mail" required>
+                    </div>
+                  </div>
+                </div>
+                <button type="submit">Me prévenir</button>
+                <p id="form-hint" class="hint" role="alert"></p>
+                <div class="consent">
+                  <label><input type="checkbox" id="consent"> J'accepte de recevoir les nouveaux tutos et un e-mail à la sortie du guide (2 e-mails par mois au maximum). Désinscription en un clic.</label>
+                </div>
+                <input type="text" name="email_address_check" value="" class="input--hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+                <input type="hidden" name="locale" value="fr">
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="note">Gratuit, sans engagement.</p>
     </div>
   </section>
 
   <section>
-    <div class="wrap">
-      <h2>Ce que je prépare</h2>
-      <p>Le premier guide portera sur la lecture des actes : préparer l'image, le prompt à utiliser selon le type d'acte (baptême, mariage, sépulture), et surtout la méthode pour vérifier la transcription. J'y comparerai plusieurs outils sur les mêmes actes.</p>
-      <p>Viendront ensuite les cartes anciennes : partir d'un lieu-dit lu dans un acte et le retrouver sur la carte de Cassini, la carte d'état-major ou le cadastre napoléonien.</p>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
+    <div class="wrap narrow">
       <h2>Questions fréquentes</h2>
       <details><summary>Je débute en généalogie, c'est pour moi ?</summary><p>Oui. Je débute aussi, et les tutos suivent ma propre recherche, étape par étape.</p></details>
       <details><summary>Faut-il payer un abonnement à une IA ?</summary><p>Non. Je teste d'abord les versions gratuites, et j'indique quand une version payante change vraiment le résultat.</p></details>
       <details><summary>L'IA peut-elle faire mon arbre à ma place ?</summary><p>Non, et ce n'est pas le but. Elle aide à lire et à traduire. La vérification reste à faire, et c'est justement ce que je montre.</p></details>
-      <details><summary>Et la vie privée ?</summary><p>Je ne montre que des actes de plus de 100 ans, consultables par tous aux Archives. Aucune donnée sur des personnes vivantes.</p></details>
+      <details><summary>Les liens vers les Archives ne marchent pas ?</summary><p>Les sites des Archives départementales changent parfois d'adresse. Les liens de l'outil viennent de la carte « État civil en ligne » de FranceArchives ; si l'un d'eux ne marche plus, le lien de recherche juste à côté vous mène au bon site, et vous pouvez me l'écrire pour que je le corrige.</p></details>
+      <details><summary>Et la vie privée ?</summary><p>Je ne montre que des actes de plus de 100 ans, consultables par tous aux Archives. Aucune donnée sur des personnes vivantes. Je vous conseille la même règle pour ce que vous envoyez à une IA.</p></details>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p><strong>Données personnelles.</strong> Votre adresse e-mail sert uniquement à vous envoyer les tutos et à vous prévenir de la sortie du guide. Elle n'est ni vendue ni partagée. Vous pouvez vous désinscrire à tout moment via le lien présent dans chaque e-mail, ou demander sa suppression à : <a href="mailto:ancetresia@gmail.com">ancetresia@gmail.com</a>.</p>
+    <p><strong>Données personnelles.</strong> Votre adresse e-mail sert uniquement à vous envoyer les tutos et à vous prévenir de la sortie du guide. Elle n'est ni vendue ni partagée. Vous pouvez vous désinscrire à tout moment via le lien présent dans chaque e-mail, ou demander sa suppression à : <a href="mailto:ancetresia@gmail.com">ancetresia@gmail.com</a>. L'outil « Par où commencer » n'enregistre rien.</p>
     <p><strong>Éditeur :</strong> Ancêtres &amp; IA, contact : ancetresia@gmail.com · <strong>Hébergeur :</strong> GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis</p>
+    <p>Liste des communes : découpage administratif (Etalab). Liens des Archives d'après la carte « État civil en ligne » de <a href="https://francearchives.gouv.fr/fr/map/223682/">FranceArchives</a>. Cartes anciennes : <a href="https://remonterletemps.ign.fr/">Remonter le temps</a> (IGN). Polices Fraunces et Atkinson Hyperlegible, licence SIL OFL 1.1.</p>
   </div>
 </footer>
 
 <script>
+/* ---------- Formulaire Brevo ---------- */
 (function () {
   var form = document.getElementById('sib-form');
   var ok = document.getElementById('success-message');
@@ -173,8 +350,191 @@
     var data = new FormData(form);
     fetch(form.action, { method: 'POST', body: data, mode: 'no-cors' })
       .then(function () { show(document.getElementById('sib-container'), false); show(ok, true); })
-      .catch(function () { show(err, true); btn.disabled = false; btn.textContent = 'Me prévenir de la sortie'; });
+      .catch(function () { show(err, true); btn.disabled = false; btn.textContent = 'Me prévenir'; });
   });
+})();
+
+/* ---------- Outil « Par où commencer » ---------- */
+(function () {
+  // Sites d'état civil en ligne par département, d'après la carte FranceArchives « État civil en ligne ».
+  var AD = {"01":["Ain","http://www.archives-numerisees.ain.fr/archives/recherche/etatcivil/n:88"],"02":["Aisne","http://archives.aisne.fr/archive/recherche/etatcivil/n:11"],"03":["Allier","http://recherche.archives.allier.fr/?id=recherche_etat_civil"],"04":["Alpes-de-Haute-Provence","http://www.archives04.fr/s/20/actes-etat-civil/?"],"05":["Hautes-Alpes","https://www.archives05.fr/archive/resultats/etatcivil/n:198?type=etatcivil"],"06":["Alpes-Maritimes","https://archives06.fr/archive/resultats/etatcivil2/n:101?type=etatcivil2"],"07":["Ardèche","https://archives.ardeche.fr/archive/recherche/etatcivil/n:96"],"08":["Ardennes","http://archives.cd08.fr/arkotheque/consult_fonds/index.php?ref_fonds=4"],"09":["Ariège","http://archives.minisite.ariege.inovawork.net/Ressources-en-ligne/Etat-civil"],"10":["Aube","http://www.archives-aube.fr/r/154/genealogie/"],"11":["Aude","https://archivesdepartementales.aude.fr/letat-civil"],"12":["Aveyron","http://archives.aveyron.fr/archive/recherche/etatcivil/n:22"],"13":["Bouches-du-Rhône","http://www.archives13.fr/archive/recherche/etatcivil/n:64"],"14":["Calvados","https://archives.calvados.fr/editorial/page/e5ec9ee8-9556-45fc-8d78-f7f551ed1b54"],"15":["Cantal","http://archives.cantal.fr/?id=recherche_guidee_etat_civil"],"16":["Charente","https://archives.lacharente.fr/s/12/registres-paroissiaux-et-etat-civil/"],"17":["Charente-Maritime","http://archinoe.net/v2/ad17/registre.html"],"18":["Cher","http://www.archives18.fr/arkotheque/consult_fonds/index.php?ref_fonds=1"],"19":["Corrèze","http://www.archinoe.fr/cg19/registre.php"],"2A":["Corse-du-Sud","http://archives.corsedusud.fr/Internet_THOT/FrmSommaireFrame.asp"],"2B":["Haute-Corse","http://www.haute-corse.fr/site/index.php?page=etat-civil"],"21":["Côte-d'Or","http://www.archinoe.fr/console/ir_ead_visu.php?eadid=FRAD021_000000912V2&ir=23251"],"22":["Côtes-d'Armor","http://sallevirtuelle.cotesdarmor.fr/EC/ecx/connexion.aspx"],"23":["Creuse","http://archives.creuse.fr/s/2/registres-paroissiaux-et-d-etat-civil/?"],"24":["Dordogne","https://archives.dordogne.fr/s/12/registres-paroissiaux-et-d-etat-civil/?"],"25":["Doubs","http://recherche-archives.doubs.fr/?id=recherche_guidee_etat_civil_numerise"],"26":["Drôme","https://archives.ladrome.fr/search/form/2c69cc65-60ed-41ab-a16a-8648e53b091d"],"27":["Eure","https://archives.eure.fr/search?preset=80&view=list"],"28":["Eure-et-Loir","http://www.archives28.fr/s/2/etat-civil/"],"29":["Finistère","https://archives.finistere.fr/espace-de-recherche-dans-letat-civil"],"30":["Gard","https://earchives.gard.fr/archives/classification-scheme"],"31":["Haute-Garonne","https://archives.haute-garonne.fr/archive/recherche/etatcivil/n:97"],"32":["Gers","http://www.archives32.fr/archives_numerisees/portail/etats_civils/"],"33":["Gironde","https://archives.gironde.fr/archive/recherche/etatcivil/n:629"],"34":["Hérault","http://archives-pierresvives.herault.fr/archive/recherche/etatcivil/n:23"],"35":["Ille-et-Vilaine","https://archives-en-ligne.ille-et-vilaine.fr/thot_internet/"],"36":["Indre","https://www.archives36.fr/fonds-numerises/etat-civil"],"37":["Indre-et-Loire","https://archives.touraine.fr/search/form/e9414896-40cc-4ec3-936c-8acdfdb11770"],"38":["Isère","https://archives.isere.fr/page/registres-paroissiaux-et-detat-civil"],"39":["Jura","http://archives39.fr/search?view=medias&preset=48"],"40":["Landes","https://archives.landes.fr/faire-une-recherche/archives-numerisees/etat-civil"],"41":["Loir-et-Cher","http://archives.culture41.fr/archives/recherche/etatcivil"],"42":["Loire","http://www.loire.fr/jcms/c_825883/les-archives-en-ligne"],"43":["Haute-Loire","http://www.archives43.fr/article.php?larub=5&titre=archives-en-ligne"],"44":["Loire-Atlantique","https://archives.loire-atlantique.fr/jcms/chercher/archives-numerisees/genealogie/registres-paroissiaux-et-d-etat-civil/registres-paroissiaux-et-d-etat-civil-fr-t1_6154?portal=c_5110"],"45":["Loiret","https://consultation.archives-loiret.fr/e/EtatCivil"],"46":["Lot","http://archives.lot.fr/f/EtatCivilAp1802/tableau/?fnbres=25"],"47":["Lot-et-Garonne","http://www.archinoe.fr/cg47/registre.php"],"48":["Lozère","http://archives.lozere.fr/archive/recherche/etatcivil/n:88"],"49":["Maine-et-Loire","http://www.archives49.fr/acces-directs/archives-en-ligne/registres-paroissiaux-et-detat-civil/"],"50":["Manche","https://www.archives-manche.fr/e/ad50_etatcivil"],"51":["Marne","http://archives.marne.fr/?id=recherche_guidee_etat_civil"],"52":["Haute-Marne","http://archives.haute-marne.fr/"],"53":["Mayenne","https://chercher-archives.lamayenne.fr/archives-en-ligne/etat-civil-search-form.html"],"54":["Meurthe-et-Moselle","http://archivesenligne.archives.cg54.fr/s/1/etat-civil/?"],"55":["Meuse","http://archives.meuse.fr/search?preset=35&view=list"],"56":["Morbihan","https://recherche.archives.morbihan.fr/archive/recherche/etatcivil/n:6"],"57":["Moselle","http://www.archives57.com/index.php/recherches/archives-en-ligne"],"58":["Nièvre","http://archives.cg58.fr/?id=recherche_guidee_genealogie"],"59":["Nord","https://archivesdepartementales.lenord.fr/?id=archives_online"],"60":["Oise","http://archives.oise.fr/archives-en-ligne/etat-civil/"],"61":["Orne","https://archives.orne.fr/etat-civil"],"62":["Pas-de-Calais","http://www.archivespasdecalais.fr/Archives-en-ligne/Etat-civil"],"63":["Puy-de-Dôme","http://www.archivesdepartementales.puydedome.fr/archive/recherche/etatcivil/n:13"],"64":["Pyrénées-Atlantiques","https://earchives.le64.fr/archives-en-ligne/etat-civil-search-form.html"],"65":["Hautes-Pyrénées","https://archivesenligne65.fr/archives-en-ligne/acces-thematique/naitre-vivre-et-mourir/les-registres-detat-civil"],"66":["Pyrénées-Orientales","http://archives.cd66.fr/mdr/index.php/rechercheTheme/requeteConstructor/1/1/R/0/0"],"67":["Bas-Rhin","http://archives.bas-rhin.fr/registres-paroissiaux-et-documents-d-etat-civil/"],"68":["Haut-Rhin","https://archives68.alsace.eu/search/form/f4ed0a71-fe36-42d4-81bd-780da14c2125"],"69":["Rhône","http://archives.rhone.fr/#recherche_etat_civil"],"70":["Haute-Saône","http://archives.haute-saone.fr/archive/recherche/etatcivil2/n:119"],"71":["Saône-et-Loire","http://www.archives71.fr/article.php?larub=30&titre=familles-et-individus"],"72":["Sarthe","http://archives.sarthe.fr/f/etatcivil/tableau/?fnbres=20"],"73":["Savoie","http://enligne.savoie-archives.fr/?id=recherche_guidee_etat_civil_web"],"74":["Haute-Savoie","http://www.archives.hautesavoie.fr/?id=908"],"75":["Paris","http://www.archives.paris.fr/r/124/etat-civil-de-paris/"],"76":["Seine-Maritime","https://www.archivesdepartementales76.net/archive/resultats/etatcivil/n:113?type=etatcivil"],"77":["Seine-et-Marne","http://archives.seine-et-marne.fr/etat-civil"],"78":["Yvelines","https://archives.yvelines.fr/rechercher/archives-en-ligne/registres-paroissiaux-et-detat-civil"],"79":["Deux-Sèvres","https://archives-deux-sevres-vienne.fr/archive/recherche/etatcivil/n:100"],"80":["Somme","http://recherche.archives.somme.fr/?id=recherche_guidee_etat_civil"],"81":["Tarn","http://bach.tarn.fr/archives/classification-scheme"],"82":["Tarn-et-Garonne","http://www.archives82.fr/rechercher-et-consulter/archives-en-ligne/etat-civil.html"],"83":["Var","http://www.archives.var.fr/arkotheque/consult_fonds/index.php?ref_fonds=2"],"84":["Vaucluse","http://earchives.vaucluse.fr/archives/classification-scheme"],"85":["Vendée","https://etatcivil-archives.vendee.fr/f/etatcivil/tableau/"],"86":["Vienne","https://archives-deux-sevres-vienne.fr/archive/recherche/etatcivil/n:100"],"87":["Haute-Vienne","http://archives.haute-vienne.fr/s/1/etat-civil/?"],"88":["Vosges","http://archives.vosges.fr/recherche-en-ligne/base-de-donnees-et-images-numerisees"],"89":["Yonne","http://archivesenligne.yonne-archives.fr/archive/recherche/etatcivil"],"90":["Territoire de Belfort","https://archives.territoiredebelfort.fr/search/form/ce8c3b7f-77f9-493b-81dd-d09d11bdc431"],"91":["Essonne","https://archives.essonne.fr/search/form/f282515f-9106-4c17-a633-95f49fe7da66"],"92":["Hauts-de-Seine","http://consultation.archives.hauts-de-seine.net/mdr/index.php/rechercheTheme/requeteConstructor/2/1/R/0/0"],"93":["Seine-Saint-Denis","https://archives.seinesaintdenis.fr/search?preset=104&view=list"],"94":["Val-de-Marne","http://archives.valdemarne.fr/e/etartcivil"],"95":["Val-d'Oise","http://archives.valdoise.fr/archive/recherche/etatcivil/n:42"],"971":["Guadeloupe","http://www.archivesguadeloupe.fr/archives-en-ligne/etat-civil-search-form.html"],"972":["Martinique","http://www.patrimoines-martinique.org/?id=chercher&formulaire=thematique"],"973":["Guyane","http://anom.archivesnationales.culture.gouv.fr/caomec2/"],"974":["La Réunion","http://anom.archivesnationales.culture.gouv.fr/caomec2/"],"976":["Mayotte","http://anom.archivesnationales.culture.gouv.fr/caomec2/"]};
+
+  var $ = function (id) { return document.getElementById(id); };
+  var inCommune = $('commune'), list = $('suggest'), inAnnee = $('annee'), inEvt = $('evt'), selDep = $('dep'), out = $('resultat');
+  var choix = null;     // { nom, dep, depNom, lon, lat }
+  var items = [], actif = -1, timer = null, seq = 0;
+
+  Object.keys(AD).sort(function (a, b) { return a.localeCompare(b, 'fr', { numeric: true }); }).forEach(function (code) {
+    var o = document.createElement('option'); o.value = code; o.textContent = code + ' · ' + AD[code][0]; selDep.appendChild(o);
+  });
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function fermer() { list.hidden = true; inCommune.setAttribute('aria-expanded', 'false'); actif = -1; }
+  function afficherSuggestions() {
+    list.innerHTML = '';
+    if (!items.length) { fermer(); return; }
+    items.forEach(function (c, i) {
+      var li = document.createElement('li');
+      li.id = 'sg-' + i; li.setAttribute('role', 'option');
+      li.innerHTML = esc(c.nom) + ' <small>(' + (c.chef ? 'aujourd\'hui dans ' + esc(c.chef) + ', ' : '') + esc(c.dep) + (AD[c.dep] ? ' ' + esc(AD[c.dep][0]) : '') + ')</small>';
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); choisir(i); });
+      list.appendChild(li);
+    });
+    list.hidden = false; inCommune.setAttribute('aria-expanded', 'true');
+  }
+  function surligner(i) {
+    actif = i;
+    Array.prototype.forEach.call(list.children, function (li, j) { li.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    inCommune.setAttribute('aria-activedescendant', i >= 0 ? 'sg-' + i : '');
+  }
+  function choisir(i) {
+    var c = items[i]; if (!c) return;
+    inCommune.value = c.nom;
+    choix = { nom: c.nom, chef: c.chef, dep: c.dep, code: c.code, lon: null, lat: null };
+    selDep.value = AD[c.dep] ? c.dep : '';
+    var moi = choix;
+    // Coordonnées pour les cartes anciennes (API publique des communes). Sans réponse, les liens s'ouvrent sans centrage.
+    fetch('https://geo.api.gouv.fr/communes/' + encodeURIComponent(c.code) + '?fields=centre')
+      .then(function (r) { return r.json(); })
+      .then(function (g) { if (choix === moi && g && g.centre) { choix.lon = g.centre.coordinates[0]; choix.lat = g.centre.coordinates[1]; rendre(); } })
+      .catch(function () {});
+    fermer(); rendre();
+  }
+  // Liste des communes (actuelles, déléguées et associées), chargée au premier usage.
+  var COMMUNES = null, chargement = null;
+  function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-'’]/g, ' ').replace(/\bst(e?)\b/g, 'saint$1').replace(/\s+/g, ' ').trim(); }
+  function charger() {
+    if (!chargement) chargement = fetch('communes.json').then(function (r) { return r.json(); }).then(function (d) {
+      COMMUNES = d.map(function (c) { return { nom: c[0], dep: c[1], code: c[2], chef: c[3], k: norm(c[0]) }; });
+    });
+    return chargement;
+  }
+  inCommune.addEventListener('focus', charger);
+  function chercher(q) {
+    var n = norm(q), debut = [], dedans = [];
+    for (var i = 0; i < COMMUNES.length && debut.length < 8; i++) {
+      var c = COMMUNES[i];
+      if (c.k.indexOf(n) === 0) debut.push(c); else if (dedans.length < 8 && c.k.indexOf(n) > 0) dedans.push(c);
+    }
+    return debut.concat(dedans).slice(0, 8);
+  }
+  inCommune.addEventListener('input', function () {
+    choix = null;
+    var q = inCommune.value.trim();
+    clearTimeout(timer);
+    if (q.length < 2) { items = []; fermer(); return; }
+    timer = setTimeout(function () {
+      charger().then(function () { items = chercher(q); afficherSuggestions(); }).catch(function () { items = []; fermer(); });
+    }, 120);
+  });
+  inCommune.addEventListener('keydown', function (e) {
+    if (list.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); surligner(Math.min(actif + 1, items.length - 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); surligner(Math.max(actif - 1, 0)); }
+    else if (e.key === 'Enter') { e.preventDefault(); choisir(actif >= 0 ? actif : 0); }
+    else if (e.key === 'Escape') { fermer(); }
+  });
+  inCommune.addEventListener('blur', function () { setTimeout(fermer, 120); });
+  $('f-outil').addEventListener('submit', function (e) { e.preventDefault(); });
+  selDep.addEventListener('change', function () {
+    if (!selDep.value) return;
+    choix = { nom: null, chef: '', dep: selDep.value, code: null, lon: null, lat: null };
+    rendre();
+  });
+  inAnnee.addEventListener('input', function () { if (choix) rendre(); });
+  inEvt.addEventListener('change', function () { if (choix) rendre(); });
+
+  var EVT = {
+    naissance: { avant: 'baptême', apres: 'naissance', registre: 'baptêmes', table: 'naissances' },
+    mariage:   { avant: 'mariage', apres: 'mariage', registre: 'mariages', table: 'mariages' },
+    deces:     { avant: 'sépulture', apres: 'décès', registre: 'sépultures', table: 'décès' }
+  };
+
+  function registres(an, evt, dep) {
+    var e = EVT[evt], h = [];
+    if (!an) {
+      h.push('<p>Indiquez une année approximative pour savoir quel registre ouvrir.</p>');
+      return h.join('');
+    }
+    if (an < 1793) {
+      h.push('<p>Avant 1793, cherchez dans les <b>registres paroissiaux</b> de la commune, tenus par le curé : baptêmes, mariages et sépultures (souvent abrégés « BMS »). Vous y trouverez un acte de ' + e.avant + ', pas un acte de ' + e.apres + '.</p>');
+      h.push('<ul><li>Les actes sont classés par paroisse et par année, sans index le plus souvent : on feuillette l\'année entière.</li><li>Selon les régions et les curés, l\'acte peut être rédigé en latin.</li><li>Vos ancêtres étaient protestants ? Avant 1787, ils n\'apparaissent pas toujours dans ces registres.</li></ul>');
+    } else if (an <= 1805) {
+      h.push('<p>Cherchez dans l\'<b>état civil</b> de la commune, tenu par la mairie depuis la fin de 1792. Attention, entre 1793 et 1805 les actes sont datés avec le <b>calendrier républicain</b> (par exemple « 12 floréal an IV ») : il faut convertir la date.</p>');
+      if (an >= 1802) h.push('<p>À partir de 1802-1803, commencez par les <b>tables décennales</b> : elles listent par ordre alphabétique les ' + e.table + ' de dix ans et donnent la date exacte de l\'acte.</p>');
+    } else {
+      h.push('<p>Cherchez dans l\'<b>état civil</b> de la commune. Commencez par les <b>tables décennales</b> (une liste alphabétique des ' + e.table + ' sur dix ans) : elles donnent la date exacte, puis ouvrez le registre de l\'année.</p>');
+      if (an > 1925) h.push('<div class="attention">Les actes de naissance et de mariage de moins de 75 ans ne sont pas consultables librement, et les registres récents sont rarement en ligne. Pour une période récente, adressez-vous à la mairie de la commune.</div>');
+    }
+    if ((dep === '73' || dep === '74' || dep === '06') && an < 1860 && !(an >= 1792 && an <= 1815)) {
+      h.push('<div class="attention">Avant 1860, hors période 1792-1815, la Savoie et le comté de Nice ne faisaient pas partie de la France : les registres de ces années sont ceux du royaume de Sardaigne, et la plupart de l\'actuel département des Alpes-Maritimes est concerné.</div>');
+    }
+    if ((dep === '57' || dep === '67' || dep === '68') && an >= 1871 && an <= 1918) {
+      h.push('<div class="attention">Entre 1871 et 1918, l\'Alsace et la Moselle étaient allemandes : les actes de cette période sont rédigés en allemand.</div>');
+    }
+    return h.join('');
+  }
+
+  function prompt(an, evt, dep) {
+    var e = EVT[evt];
+    var type = (an && an < 1793) ? 'un acte de ' + e.avant + ' tiré d\'un registre paroissial' : 'un acte de ' + e.apres + ' tiré d\'un registre d\'état civil';
+    var lignes = [];
+    lignes.push('Voici la photo d\'' + type + (an ? ', vers ' + an : '') + (choix && choix.nom ? ', commune de ' + choix.nom : '') + '.');
+    lignes.push('');
+    lignes.push('1. Transcris l\'acte mot à mot, ligne par ligne, en gardant l\'orthographe d\'origine, même quand elle te paraît fautive. Ne corrige rien et ne complète rien.');
+    lignes.push('2. Quand un mot est difficile à lire, écris ta meilleure lecture suivie de [?]. Quand il est illisible, écris [illisible]. N\'invente jamais un nom, une date ou un lieu.');
+    if (an && an < 1793) lignes.push('3. Si l\'acte est en latin, donne d\'abord la transcription latine, puis une traduction en français, séparément.');
+    else if (an && an >= 1793 && an <= 1805) lignes.push('3. Si la date est dans le calendrier républicain, recopie-la telle quelle, puis donne la date grégorienne correspondante en expliquant le calcul.');
+    else if ((dep === '57' || dep === '67' || dep === '68') && an >= 1871 && an <= 1918) lignes.push('3. L\'acte est probablement en allemand, parfois en écriture gothique (Kurrent) : donne la transcription allemande, puis une traduction en français.');
+    else lignes.push('3. Développe les abréviations entre crochets, par exemple « d[ud]it ».');
+    lignes.push('4. Ensuite, fais un tableau avec chaque personne citée (nom, prénoms, âge, profession, domicile, lien avec la personne principale) et, pour chaque information, ton niveau de certitude : sûr, probable ou incertain.');
+    lignes.push('5. Termine par la liste des mots que je dois vérifier moi-même sur l\'image, en priorité les noms de famille, les dates et les lieux.');
+    return lignes.join('\n');
+  }
+
+  function rendre() {
+    if (!choix || !AD[choix.dep]) { out.classList.remove('on'); out.innerHTML = ''; return; }
+    var an = parseInt(inAnnee.value, 10); if (!(an > 1400 && an < 2100)) an = null;
+    var evt = inEvt.value, dep = choix.dep, ad = AD[dep];
+    var lieu = choix.nom ? esc(choix.nom) + (choix.chef ? ' (aujourd\'hui rattachée à ' + esc(choix.chef) + ', ' + esc(ad[0]) + ')' : ' (' + esc(ad[0]) + ')') : esc(ad[0]);
+    var recherche = 'https://duckduckgo.com/?q=' + encodeURIComponent('archives départementales ' + ad[0] + ' état civil en ligne');
+    var h = [];
+    h.push('<div class="etapes">');
+    h.push('<div class="etape"><h3><span class="n">1</span>Où sont les registres</h3>');
+    h.push('<p>Pour ' + lieu + ', les registres numérisés sont sur le site des Archives départementales, gratuitement. Choisissez la commune, puis la période.</p>');
+    if (choix.chef) h.push('<p class="petit">Les registres anciens sont en général classés sous le nom de l\'ancienne commune, ' + esc(choix.nom) + ', et non sous celui de la commune actuelle.</p>');
+    h.push('<a class="lien" href="' + esc(ad[1]) + '" target="_blank" rel="noopener">Ouvrir l\'état civil en ligne</a><a class="lien sec" href="' + recherche + '" target="_blank" rel="noopener">Lien cassé ? Chercher le site</a>');
+    if (dep === '2A' || dep === '2B') h.push('<p class="petit">Pour la Corse, une partie des registres est aussi sur le site des Archives nationales d\'outre-mer et de la Collectivité de Corse.</p>');
+    h.push('</div>');
+    h.push('<div class="etape"><h3><span class="n">2</span>Quel registre ouvrir</h3>' + registres(an, evt, dep) + '</div>');
+    if (choix.lon !== null) {
+      var base = 'https://remonterletemps.ign.fr/comparer/?lon=' + choix.lon.toFixed(4) + '&lat=' + choix.lat.toFixed(4) + '&z=14&mode=split-h';
+      h.push('<div class="etape"><h3><span class="n">3</span>La commune sur les cartes anciennes</h3>');
+      h.push('<p>Les lieux-dits cités dans les actes sont souvent sur ces cartes, avec l\'orthographe de l\'époque. La carte actuelle s\'affiche à côté pour comparer.</p>');
+      h.push('<a class="lien" href="' + base + '&layer1=9&layer2=1" target="_blank" rel="noopener">Carte de Cassini (XVIIIe siècle)</a><a class="lien" href="' + base + '&layer1=8&layer2=1" target="_blank" rel="noopener">Carte d\'état-major (1820-1866)</a>');
+      h.push('<p class="petit">Le cadastre napoléonien (début XIXe siècle) est en général sur le site des Archives départementales, dans la rubrique cadastre.</p></div>');
+    } else {
+      h.push('<div class="etape"><h3><span class="n">3</span>La commune sur les cartes anciennes</h3><p>' + (choix.nom ? 'Les liens s\'ouvrent sur la France entière : tapez « ' + esc(choix.nom) + ' » dans la recherche du site.' : 'Tapez le nom de la commune dans le champ du haut pour centrer les cartes dessus.') + '</p>');
+      h.push('<a class="lien" href="https://remonterletemps.ign.fr/comparer/?layer1=9&layer2=1&mode=split-h" target="_blank" rel="noopener">Carte de Cassini (XVIIIe siècle)</a><a class="lien" href="https://remonterletemps.ign.fr/comparer/?layer1=8&layer2=1&mode=split-h" target="_blank" rel="noopener">Carte d\'état-major (1820-1866)</a></div>');
+    }
+    h.push('<div class="etape"><h3><span class="n">4</span>Vérifier la lecture de l\'IA</h3><ol class="verif"><li>Relisez chaque nom de famille lettre par lettre sur l\'image, sans regarder la transcription.</li><li>Vérifiez que les âges et les dates sont cohérents avec ce que vous savez déjà.</li><li>Cherchez le même nom dans un autre acte (mariage, baptême d\'un frère) avant de l\'ajouter à votre arbre.</li></ol></div>');
+    h.push('<div class="etape large"><h3><span class="n">5</span>Le prompt pour lire l\'acte</h3>');
+    h.push('<p>Quand vous avez trouvé l\'acte, faites une capture de l\'image (bien nette, l\'acte seul), joignez-la à Claude, ChatGPT ou Gemini, et collez ce texte.</p>');
+    h.push('<pre class="prompt" id="prompt-txt">' + esc(prompt(an, evt, dep)) + '</pre>');
+    h.push('<button type="button" class="copier" id="copier">Copier le prompt</button>');
+    h.push('<p class="petit" style="margin-top:10px">N\'envoyez à une IA que des actes anciens, jamais des documents sur des personnes vivantes.</p></div>');
+    h.push('</div>');
+    out.innerHTML = h.join('');
+    out.classList.add('on');
+    $('copier').addEventListener('click', function () {
+      var b = this, t = $('prompt-txt').textContent;
+      var fait = function () { b.textContent = 'Copié'; setTimeout(function () { b.textContent = 'Copier le prompt'; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(fait, function () { selectionner(); });
+      else selectionner();
+      function selectionner() { var r = document.createRange(); r.selectNodeContents($('prompt-txt')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Texte sélectionné : Ctrl+C'; }
+    });
+  }
 })();
 </script>
 </body>
