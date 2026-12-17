@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ancêtres &amp; IA · Lire les actes anciens avec l'IA, et vérifier ce qu'elle dit</title>
+<meta name="description" content="Tutos gratuits en français pour utiliser l'IA dans sa généalogie : lire un acte ancien, traduire le latin, retrouver un lieu sur les cartes anciennes. Liste d'attente du premier guide.">
+<style>
+  :root {
+    --bg: #faf8f5; --ink: #1c2421; --muted: #5b6662; --line: #dfe4e1;
+    --brand: #7a4b2a; --brand-ink: #ffffff; --card: #ffffff; --accent: #f4ece4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.55; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+  header { padding: 18px 0; border-bottom: 1px solid var(--line); background: var(--card); }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-weight: 700; letter-spacing: -0.01em; }
+  .logo span { color: var(--brand); }
+  .hero { padding-top: 56px; padding-bottom: 40px; }
+  .tag { display: inline-block; background: var(--accent); color: var(--brand); font-weight: 600; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; }
+  h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.15; letter-spacing: -0.02em; margin: 16px 0 14px; }
+  .lead { font-size: 1.15rem; color: var(--muted); max-width: 640px; margin: 0 0 28px; }
+  form.signup { display: flex; gap: 10px; flex-wrap: wrap; max-width: 560px; }
+  form.signup input[type=email] { flex: 1 1 260px; padding: 14px 16px; font-size: 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  form.signup button { padding: 14px 20px; font-size: 1rem; font-weight: 600; border: 0; border-radius: 10px; background: var(--brand); color: var(--brand-ink); cursor: pointer; }
+  form.signup button:hover { filter: brightness(1.08); }
+  .consent { font-size: 0.85rem; color: var(--muted); margin-top: 10px; max-width: 560px; }
+  .consent label { display: flex; gap: 8px; align-items: flex-start; }
+  .note { font-size: 0.9rem; color: var(--muted); margin-top: 6px; }
+  section { padding: 36px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.45rem; letter-spacing: -0.01em; margin: 0 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 1.02rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+  ol.recipes { columns: 2; column-gap: 32px; padding-left: 20px; margin: 0; }
+  ol.recipes li { break-inside: avoid; margin-bottom: 8px; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .before { border-left: 4px solid #c9a227; }
+  .after { border-left: 4px solid var(--brand); }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+  summary { font-weight: 600; cursor: pointer; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  .cta { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
+  footer { padding: 28px 0 40px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); }
+  footer a { color: var(--muted); }
+  .thanks { display: none; background: var(--accent); color: var(--brand); padding: 14px 16px; border-radius: 10px; font-weight: 600; max-width: 560px; }
+  @media (max-width: 640px) { ol.recipes { columns: 1; } .compare { grid-template-columns: 1fr; } }
+  .btn { display: inline-block; padding: 14px 20px; font-weight: 600; border-radius: 10px; background: var(--brand); color: var(--brand-ink); text-decoration: none; }
+  /* Formulaire Brevo : on garde notre style */
+  .sib-form, #sib-form-container, #sib-container { padding: 0 !important; margin: 0 !important; background: transparent !important; border: 0 !important; max-width: 560px; text-align: left !important; font-family: inherit !important; }
+  #sib-form .field { flex: 1 1 260px; padding: 0 !important; margin: 0 !important; }
+  #sib-form .entry__field { border: 0 !important; background: transparent !important; box-shadow: none !important; margin: 0 !important; }
+  #sib-form input.input { width: 100%; padding: 14px 16px !important; font-size: 1rem !important; border: 1px solid var(--line) !important; border-radius: 10px !important; background: var(--card) !important; height: auto !important; font-family: inherit !important; color: var(--ink); }
+  #sib-form button { padding: 14px 20px !important; font-size: 1rem !important; font-weight: 600 !important; border: 0 !important; border-radius: 10px !important; background: var(--brand) !important; color: var(--brand-ink) !important; cursor: pointer; font-family: inherit !important; margin: 0 !important; }
+  #sib-form .entry__error { font-size: 0.85rem; color: #8a1c1c; }
+  #sib-form .sib-form-block, #sib-form .form__entry, #sib-form .entry__field { width: 100% !important; max-width: none !important; padding: 0 !important; }
+  .input--hidden { display: none !important; }
+  .sib-form-message-panel { display: none; }
+  .msg { max-width: 560px; padding: 14px 16px; border-radius: 10px; font-weight: 600; margin-bottom: 12px; border: 0 !important; font-family: inherit !important; }
+  .msg-ok { background: var(--accent); color: var(--brand); }
+  .msg-err { background: #fdecec; color: #8a1c1c; }
+  .hint { flex-basis: 100%; margin: 0; color: #8a1c1c; font-size: 0.9rem; font-weight: 600; }
+  .hint:empty { display: none; }
+  #sib-form .btnwrap { width: auto !important; flex: 0 0 auto; padding: 0 !important; }
+  #sib-form button svg { width: 16px; height: 16px; fill: currentColor; vertical-align: -2px; margin-right: 6px; }
+</style>
+<!-- GoatCounter (sans cookie) : remplacer GOATCOUNTER_CODE par le code du compteur, puis décommenter
+<script data-goatcounter="https://GOATCOUNTER_CODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+-->
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">Ancêtres <span>&amp; IA</span></div>
+    <a href="#inscription" style="color: var(--brand); font-weight: 600; text-decoration: none;">Liste d'attente</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <span class="tag">Guide en préparation</span>
+    <h1>Lire les actes anciens de sa famille avec l'IA, et vérifier ce qu'elle dit</h1>
+    <p class="lead">Je débute en généalogie et je teste l'IA sur ma propre famille. Je publie au fur et à mesure ce qui marche et ce qui rate, avec les vrais actes, les vrais prompts et les erreurs de l'IA. Inscrivez-vous pour recevoir les tutos et être prévenu de la sortie du premier guide.</p>
+
+    <!-- FORMULAIRE D'INSCRIPTION (Brevo, double confirmation). Envoi par le petit script en bas de page (fetch no-cors).
+         À faire avant publication : remplacer https://c551788d.sibforms.com/serve/MUIFAKur70My0EInwVgoHeb_XkYJa_ByUtZl1mat6ThA1gzOlzetfXZDZ5JYTGn7-NYQVCp-aL59v8NNvaW3w3eeDOaP0gSnd1SiUtz-j999WmLs5z16ql6xRuMmEZgjE6AnQ1l813WRg8_iPCkqSfGRuQIdiQOLvIin0IYiSeqLrWfh8zd_6STwrC6S0fzq2yYfzspRFWUqmMff5w== par l'adresse « serve » du formulaire Brevo
+         de la liste Ancêtres & IA. -->
+    <div class="sib-form" id="inscription">
+      <div id="sib-form-container" class="sib-form-container">
+        <div id="error-message" role="alert" aria-atomic="true" class="sib-form-message-panel msg msg-err">
+          <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">L'inscription n'a pas pu être enregistrée. Vérifiez votre adresse et réessayez.</span></div>
+        </div>
+        <div id="success-message" role="status" aria-atomic="true" class="sib-form-message-panel msg msg-ok">
+          <div class="sib-form-message-panel__text"><span class="sib-form-message-panel__inner-text">Merci. Un e-mail de confirmation vient de partir : cliquez sur le lien qu'il contient pour valider l'inscription (regardez aussi dans les indésirables).</span></div>
+        </div>
+        <div id="sib-container" class="sib-container--large sib-container--vertical">
+          <form id="sib-form" class="signup" novalidate method="POST" action="https://c551788d.sibforms.com/serve/MUIFAKur70My0EInwVgoHeb_XkYJa_ByUtZl1mat6ThA1gzOlzetfXZDZ5JYTGn7-NYQVCp-aL59v8NNvaW3w3eeDOaP0gSnd1SiUtz-j999WmLs5z16ql6xRuMmEZgjE6AnQ1l813WRg8_iPCkqSfGRuQIdiQOLvIin0IYiSeqLrWfh8zd_6STwrC6S0fzq2yYfzspRFWUqmMff5w==" data-type="subscription">
+            <div class="sib-input sib-form-block field">
+              <div class="form__entry entry_block">
+                <div class="entry__field">
+                  <input class="input" type="email" id="EMAIL" name="EMAIL" autocomplete="email" value="" placeholder="Votre adresse e-mail" aria-label="Adresse e-mail" required>
+                </div>
+              </div>
+            </div>
+            <button type="submit">Me prévenir de la sortie</button>
+            <p id="form-hint" class="hint" role="alert"></p>
+            <div class="consent">
+              <label><input type="checkbox" id="consent"> J'accepte de recevoir les nouveaux tutos et un e-mail à la sortie du guide (2 e-mails par mois au maximum). Désinscription en un clic.</label>
+            </div>
+            <input type="text" name="email_address_check" value="" class="input--hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input type="hidden" name="locale" value="fr">
+          </form>
+        </div>
+      </div>
+    </div>
+    <p class="note">Gratuit, sans engagement.</p>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Pourquoi ce projet</h2>
+      <p>Les registres paroissiaux et l'état civil sont numérisés et consultables gratuitement sur les sites des Archives départementales. Le plus dur, c'est de les lire : écriture ancienne, orthographe qui change d'un acte à l'autre, latin avant la Révolution dans beaucoup de paroisses.</p>
+      <p>Les IA savent maintenant lire une partie de ces écritures. Mais elles se trompent, et souvent là où ça compte : les noms de famille, les lieux, les dates. Je veux montrer, sur de vrais actes, comment s'en servir sans recopier une erreur dans son arbre.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Ce que je prépare</h2>
+      <p>Le premier guide portera sur la lecture des actes : préparer l'image, le prompt à utiliser selon le type d'acte (baptême, mariage, sépulture), et surtout la méthode pour vérifier la transcription. J'y comparerai plusieurs outils sur les mêmes actes.</p>
+      <p>Viendront ensuite les cartes anciennes : partir d'un lieu-dit lu dans un acte et le retrouver sur la carte de Cassini, la carte d'état-major ou le cadastre napoléonien.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Questions fréquentes</h2>
+      <details><summary>Je débute en généalogie, c'est pour moi ?</summary><p>Oui. Je débute aussi, et les tutos suivent ma propre recherche, étape par étape.</p></details>
+      <details><summary>Faut-il payer un abonnement à une IA ?</summary><p>Non. Je teste d'abord les versions gratuites, et j'indique quand une version payante change vraiment le résultat.</p></details>
+      <details><summary>L'IA peut-elle faire mon arbre à ma place ?</summary><p>Non, et ce n'est pas le but. Elle aide à lire et à traduire. La vérification reste à faire, et c'est justement ce que je montre.</p></details>
+      <details><summary>Et la vie privée ?</summary><p>Je ne montre que des actes de plus de 100 ans, consultables par tous aux Archives. Aucune donnée sur des personnes vivantes.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Données personnelles.</strong> Votre adresse e-mail sert uniquement à vous envoyer les tutos et à vous prévenir de la sortie du guide. Elle n'est ni vendue ni partagée. Vous pouvez vous désinscrire à tout moment via le lien présent dans chaque e-mail, ou demander sa suppression à : <a href="mailto:ancetresia@gmail.com">ancetresia@gmail.com</a>.</p>
+    <p><strong>Éditeur :</strong> Ancêtres &amp; IA, contact : ancetresia@gmail.com · <strong>Hébergeur :</strong> GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.getElementById('sib-form');
+  var ok = document.getElementById('success-message');
+  var err = document.getElementById('error-message');
+  var hint = document.getElementById('form-hint');
+  var email = document.getElementById('EMAIL');
+  var consent = document.getElementById('consent');
+  var btn = form.querySelector('button');
+  function show(el, on) { el.style.display = on ? 'block' : 'none'; }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    show(err, false); hint.textContent = '';
+    var v = (email.value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { hint.textContent = 'Merci d\'indiquer une adresse e-mail valide.'; email.focus(); return; }
+    if (!consent.checked) { hint.textContent = 'Merci de cocher la case de consentement.'; return; }
+    btn.disabled = true; btn.textContent = 'Envoi…';
+    var data = new FormData(form);
+    fetch(form.action, { method: 'POST', body: data, mode: 'no-cors' })
+      .then(function () { show(document.getElementById('sib-container'), false); show(ok, true); })
+      .catch(function () { show(err, true); btn.disabled = false; btn.textContent = 'Me prévenir de la sortie'; });
+  });
+})();
+</script>
+</body>
+</html>
