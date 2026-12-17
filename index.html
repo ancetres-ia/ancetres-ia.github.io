@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ancêtres &amp; IA · Lire les actes anciens avec l'IA, et vérifier ce qu'elle dit</title>
-<meta name="description" content="Un outil gratuit pour savoir où chercher un ancêtre (archives, registres, cartes anciennes) et un prompt pour lire l'acte avec l'IA sans recopier ses erreurs. Tutos en français.">
+<title>Ancêtres &amp; IA · Votre arbre retrouvé dans les actes, sur 4 ou 5 générations</title>
+<meta name="description" content="Je retrouve votre ascendance sur 4 ou 5 générations dans les registres des Archives, avec l'aide de l'IA pour lire les actes, et je vous livre l'arbre en image, chaque date avec sa source.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/atkinson-hyperlegible-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -163,13 +163,38 @@
   .msg-err { background: #fbe3dd; color: #7d2216; }
   .hint { flex-basis: 100%; margin: 0; color: #7d2216; font-size: .95rem; font-weight: 700; }
   .hint:empty { display: none; }
+
+  /* Offre arbre */
+  .hero-img { background: var(--card); border-radius: 18px; padding: 10px; box-shadow: 0 18px 40px rgba(0,0,0,.25); transform: rotate(1.2deg); display: block; }
+  .hero-img img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  .hero-img figcaption { color: var(--muted); font-size: .85rem; padding: 8px 6px 2px; }
+  .exemple { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+  .exemple img { display: block; width: 100%; height: auto; border-radius: 10px; }
+  .exemple figcaption { font-size: .95rem; color: var(--muted); padding: 12px 6px 2px; }
+  .zoom { display: inline-block; margin-top: 10px; font-weight: 700; }
+  ol.pas { counter-reset: p; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  ol.pas li { counter-increment: p; position: relative; padding: 16px 18px 16px 62px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
+  ol.pas li::before { content: counter(p); position: absolute; left: 18px; top: 16px; width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: var(--paper); display: grid; place-items: center; font-weight: 700; font-size: .95rem; }
+  ol.pas b { display: block; margin-bottom: 2px; }
+  .prix { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
+  .formule { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 22px 24px; }
+  .formule.mise { border-color: var(--green); box-shadow: 6px 6px 0 var(--green); }
+  .formule h3 { margin-bottom: 4px; }
+  .formule .montant { font-family: var(--display); font-size: 2.4rem; font-weight: 600; color: var(--green); line-height: 1.1; margin: 6px 0 10px; }
+  .formule .montant small { font-family: var(--text); font-size: 1rem; color: var(--muted); font-weight: 400; }
+  .formule p { font-size: 1rem; margin-bottom: 8px; }
+  .lancement { margin-top: 18px; border-left: 4px solid var(--ochre); background: var(--card); padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 1rem; }
+  ul.simple { margin: 0 0 14px; padding-left: 22px; } ul.simple li { margin-bottom: 8px; }
+  @media (max-width: 760px) { .prix { grid-template-columns: 1fr; } .hero-img { display: none; } }
+  .logo span, .top nav .pill { white-space: nowrap; }
+  @media (max-width: 420px) { .logo { font-size: 1.15rem; gap: 8px; } .logo svg { width: 34px; height: 34px; } .top nav .pill { padding: 8px 12px; font-size: .92rem; } }
 </style>
 <!-- GoatCounter (sans cookie) : remplacer GOATCOUNTER_CODE par le code du compteur, puis décommenter
 <script data-goatcounter="https://GOATCOUNTER_CODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 -->
 </head>
 <body>
-<a class="skip" href="#outil">Aller à l'outil</a>
+<a class="skip" href="#exemple">Aller à l'exemple</a>
 
 <header class="top dark">
   <div class="wrap">
@@ -178,9 +203,10 @@
       <span>Ancêtres <em>&amp; IA</em></span>
     </a>
     <nav aria-label="Navigation">
-      <a class="hide-sm" href="#outil">L'outil</a>
-      <a class="hide-sm" href="#methode">La méthode</a>
-      <a class="pill" href="#inscription">Liste d'attente</a>
+      <a class="hide-sm" href="#exemple">Un exemple</a>
+      <a class="hide-sm" href="#deroule">Comment ça marche</a>
+      <a class="hide-sm" href="#prix">Prix</a>
+      <a class="pill" href="#inscription">Me pré-inscrire</a>
     </nav>
   </div>
 </header>
@@ -189,29 +215,89 @@
   <div class="hero dark">
     <div class="wrap">
       <div>
-        <span class="kicker">Généalogie, archives et IA, en français</span>
-        <h1>Lire les actes anciens de sa famille avec l'IA, <em>et vérifier ce qu'elle dit</em></h1>
-        <p class="lead">Je débute en généalogie et je teste l'IA sur ma propre famille. Ici, un outil gratuit pour savoir où chercher un acte, et bientôt des tutos avec les vrais actes, les vrais prompts et les erreurs de l'IA.</p>
+        <span class="kicker">Recherche généalogique sur commande</span>
+        <h1>Votre arbre sur 4 ou 5 générations, <em>retrouvé dans les actes</em></h1>
+        <p class="lead">Vous me donnez un nom, une date et une ville. Je remonte la famille dans les registres des Archives, je lis chaque acte avec l'aide de l'IA puis je le relis moi-même, et je vous livre l'arbre en image. Chaque date indique d'où elle vient, et ce qui reste incertain est écrit en clair.</p>
         <div class="btns">
-          <a class="btn btn-main" href="#outil">Trouver où chercher</a>
-          <a class="btn btn-ghost" href="#inscription">Recevoir les tutos</a>
+          <a class="btn btn-main" href="#inscription">Me pré-inscrire</a>
+          <a class="btn btn-ghost" href="#exemple">Voir un exemple</a>
         </div>
       </div>
-      <div class="fiche" aria-hidden="true">
-        <h3>Votre feuille de route</h3>
-        <div class="row"><span class="num">1</span><b>Le bon site d'archives</b><span class="q">selon la commune</span></div>
-        <div class="row"><span class="num">2</span><b>Le bon registre</b><span class="q">selon l'époque</span></div>
-        <div class="row"><span class="num">3</span><b>La commune sur Cassini</b><span class="q">XVIIIe siècle</span></div>
-        <div class="row"><span class="num">4</span><b>Un prompt pour lire l'acte</b><span class="q">à coller dans l'IA</span></div>
-        <div class="ligne"></div><div class="ligne hl"></div><div class="ligne" style="width:70%"></div>
-      </div>
+      <a class="hero-img" href="#exemple" aria-label="Voir l'arbre d'exemple en grand">
+        <img src="img/arbre-exemple-1400.jpg" width="1400" height="1502" alt="Aperçu d'un arbre généalogique sur six générations, avec dates, lieux et mentions d'incertitude">
+      </a>
     </div>
   </div>
 
+  <section id="exemple">
+    <div class="wrap">
+      <h2>Un arbre réel, pour voir à quoi ça ressemble</h2>
+      <p class="intro">C'est le premier arbre que j'ai fait de cette façon, à partir d'une personne née en 1941 à Marseille. J'ai masqué les noms des trois générations les plus récentes. Les ancêtres plus anciens sont nés en Corse, à Montpellier et à Rapallo, près de Gênes.</p>
+      <figure class="exemple" style="margin:0">
+        <img src="img/arbre-exemple-1400.jpg" width="1400" height="1502" loading="lazy" alt="Arbre d'exemple : la personne de départ, ses parents, ses grands-parents nés à Bastia et Montpellier, ses arrière-grands-parents et plusieurs ancêtres nés à Prato (Corse) et Rapallo (Italie) entre 1790 et 1851">
+        <figcaption>Les mentions en orange signalent une lecture ou un lien incertain. Les cadres en pointillés sont des branches que je n'ai pas pu remonter en ligne, avec la raison. <a class="zoom" href="img/arbre-exemple.jpg">Ouvrir l'image en grand</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="deroule" class="alt">
+    <div class="wrap narrow">
+      <h2>Comment ça marche</h2>
+      <ol class="pas">
+        <li><b>Vous me donnez un point de départ</b>Le nom, la date et le lieu de naissance d'une personne, et ce que vous savez déjà de ses parents et grands-parents.</li>
+        <li><b>Je cherche dans les archives en ligne</b>Registres d'état civil et registres paroissiaux des Archives départementales et municipales, tables décennales, fichier des décès de l'INSEE.</li>
+        <li><b>L'IA m'aide à lire, je vérifie</b>L'IA déchiffre l'écriture ancienne et le latin ou l'italien des registres. Je relis chaque acte sur l'image d'origine avant de l'ajouter. Quand un lien entre deux personnes n'est que probable, l'arbre le dit.</li>
+        <li><b>Je vous envoie l'arbre</b>Une image haute définition, avec la liste des actes utilisés. Si vous voyez une erreur ou si vous avez un papier de famille qui contredit un acte, je corrige.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="prix">
+    <div class="wrap">
+      <h2>Deux formules</h2>
+      <div class="prix">
+        <div class="formule">
+          <h3>4 générations</h3>
+          <div class="montant">79 € <small>TTC</small></div>
+          <p>De la personne de départ jusqu'à ses arrière-grands-parents, soit 15 personnes au plus.</p>
+          <p>L'arbre en image haute définition, et la liste des actes avec leur cote.</p>
+        </div>
+        <div class="formule mise">
+          <h3>5 générations</h3>
+          <div class="montant">119 € <small>TTC</small></div>
+          <p>Une génération de plus, jusqu'à 31 personnes. Dans l'exemple, cette génération est née entre 1806 et 1815.</p>
+          <p>L'arbre en image haute définition, et un lien vers chaque acte en ligne.</p>
+        </div>
+      </div>
+      <p class="lancement">Les commandes ne sont pas encore ouvertes. Les 10 premières personnes de la liste d'attente auront un prix de lancement, en échange d'un avis sur l'arbre reçu.</p>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="deux">
+        <div>
+          <h2>Ce que vous me donnez</h2>
+          <ul class="simple">
+            <li>Le nom, la date et la commune de naissance de la personne de départ.</li>
+            <li>Les mêmes informations pour ses parents et grands-parents, même approximatives.</li>
+            <li>Si vous l'avez, une photo du livret de famille ou d'un acte récent.</li>
+          </ul>
+          <p>Les actes de moins de 75 ans ne sont pas en ligne. Pour les deux ou trois générations les plus récentes, ce que vous savez (ou ce que vous demandez en mairie) me sert de point d'appui. Le reste, je le cherche.</p>
+        </div>
+        <div>
+          <h2>Les limites</h2>
+          <p>Je ne peux pas promettre un nombre d'ancêtres. Une branche s'arrête parfois : registres détruits, enfant né de père inconnu, ancêtre venu de l'étranger. Dans l'exemple, les ancêtres nés près de Gênes n'ont pas pu être remontés, faute de registres en ligne pour ces années. Dans ce cas, je le marque dans l'arbre et je vous dis où chercher la suite.</p>
+          <p>L'écriture ancienne se lit mal, même pour l'IA. Quand une lecture reste douteuse après vérification, elle est signalée.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="outil">
     <div class="wrap">
-      <h2>Par où commencer ?</h2>
-      <p class="intro">Indiquez la commune où vivait votre ancêtre et une année approximative. L'outil vous dit où sont les registres en ligne, lesquels ouvrir, et vous prépare un prompt pour faire lire l'acte par une IA.</p>
+      <h2>Vous préférez chercher vous-même ?</h2>
+      <p class="intro">L'outil reste gratuit. Indiquez la commune où vivait votre ancêtre et une année approximative. L'outil vous dit où sont les registres en ligne, lesquels ouvrir, et vous prépare un prompt pour faire lire l'acte par une IA.</p>
 
       <div class="outil">
         <form id="f-outil" class="champs" autocomplete="off" novalidate>
@@ -247,31 +333,14 @@
     </div>
   </section>
 
-  <section id="methode" class="alt">
-    <div class="wrap">
-      <div class="deux">
-        <div>
-          <h2>Pourquoi ce projet</h2>
-          <p>Les registres paroissiaux et l'état civil sont numérisés et consultables gratuitement sur les sites des Archives départementales. Le plus dur, c'est de les lire : écriture ancienne, orthographe qui change d'un acte à l'autre, latin avant la Révolution dans beaucoup de paroisses.</p>
-          <p>Les IA savent maintenant lire une partie de ces écritures. Mais elles se trompent, et souvent là où ça compte : les noms de famille, les lieux, les dates. Je veux montrer, sur de vrais actes, comment s'en servir sans recopier une erreur dans son arbre.</p>
-        </div>
-        <div>
-          <h2>Ce que je prépare</h2>
-          <p>Le premier guide portera sur la lecture des actes : préparer l'image, le prompt à utiliser selon le type d'acte (baptême, mariage, sépulture), et surtout la méthode pour vérifier la transcription. J'y comparerai plusieurs outils sur les mêmes actes.</p>
-          <p>Viendront ensuite les cartes anciennes : partir d'un lieu-dit lu dans un acte et le retrouver sur la carte de Cassini, la carte d'état-major ou le cadastre napoléonien.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section>
     <div class="wrap narrow">
       <div class="qui">
         <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#1f4d43"/><path d="M14 40 L32 33 L50 40 L32 47 Z" fill="#d9a441"/><path d="M14 31 L32 24 L50 31 L32 38 Z" fill="none" stroke="#f6f0e2" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22 L32 15 L50 22 L32 29 Z" fill="none" stroke="#f6f0e2" stroke-width="2.5" stroke-linejoin="round" opacity=".6"/></svg>
         <div>
-          <h2 style="font-size:1.7rem">Qui écrit</h2>
-          <p>Je suis géomaticien depuis 2018 : mon métier, ce sont les cartes et les données géographiques. La généalogie, je la découvre avec ma propre famille, et c'est ce parcours que je raconte ici, avec ce qui marche et ce qui rate.</p>
-          <p style="margin:0">Les cartes anciennes sont la partie que je connais le mieux. Pour la lecture des actes, j'apprends en même temps que vous, et je montre mes vérifications.</p>
+          <h2 style="font-size:1.7rem">Qui fait la recherche</h2>
+          <p>Je suis géomaticien depuis 2018 : mon métier, ce sont les cartes et les données géographiques. La généalogie, je l'ai découverte avec ma propre famille, en testant l'IA sur de vrais actes. Elle lit vite, mais elle se trompe sur les noms et les dates, donc je revérifie tout.</p>
+          <p style="margin:0">C'est pour ça que l'arbre montre ses sources : vous pouvez contrôler chaque date vous-même.</p>
         </div>
       </div>
     </div>
@@ -279,8 +348,8 @@
 
   <section class="cta dark" id="inscription">
     <div class="wrap">
-      <h2>Recevoir les tutos</h2>
-      <p class="lead">Un e-mail quand un nouveau tuto sort, et un autre à la sortie du premier guide. Deux e-mails par mois au maximum.</p>
+      <h2>Être prévenu à l'ouverture des commandes</h2>
+      <p class="lead">Laissez votre adresse : je vous écris quand les premières commandes ouvrent, avec le prix de lancement. Rien n'est à payer maintenant.</p>
 
       <div class="formbox">
         <!-- FORMULAIRE D'INSCRIPTION (Brevo, double confirmation, liste id 4). Envoi par le petit script en bas de page (fetch no-cors). -->
@@ -301,10 +370,10 @@
                     </div>
                   </div>
                 </div>
-                <button type="submit">Me prévenir</button>
+                <button type="submit">Me pré-inscrire</button>
                 <p id="form-hint" class="hint" role="alert"></p>
                 <div class="consent">
-                  <label><input type="checkbox" id="consent"> J'accepte de recevoir les nouveaux tutos et un e-mail à la sortie du guide (2 e-mails par mois au maximum). Désinscription en un clic.</label>
+                  <label><input type="checkbox" id="consent"> J'accepte de recevoir un e-mail à l'ouverture des commandes, et les nouveaux tutos (2 e-mails par mois au maximum). Désinscription en un clic.</label>
                 </div>
                 <input type="text" name="email_address_check" value="" class="input--hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <input type="hidden" name="locale" value="fr">
@@ -313,25 +382,27 @@
           </div>
         </div>
       </div>
-      <p class="note">Gratuit, sans engagement.</p>
+      <p class="note">Sans engagement. La pré-inscription ne vaut pas commande.</p>
     </div>
   </section>
 
   <section>
     <div class="wrap narrow">
       <h2>Questions fréquentes</h2>
-      <details><summary>Je débute en généalogie, c'est pour moi ?</summary><p>Oui. Je débute aussi, et les tutos suivent ma propre recherche, étape par étape.</p></details>
-      <details><summary>Faut-il payer un abonnement à une IA ?</summary><p>Non. Je teste d'abord les versions gratuites, et j'indique quand une version payante change vraiment le résultat.</p></details>
-      <details><summary>L'IA peut-elle faire mon arbre à ma place ?</summary><p>Non, et ce n'est pas le but. Elle aide à lire et à traduire. La vérification reste à faire, et c'est justement ce que je montre.</p></details>
-      <details><summary>Les liens vers les Archives ne marchent pas ?</summary><p>Les sites des Archives départementales changent parfois d'adresse. Les liens de l'outil viennent de la carte « État civil en ligne » de FranceArchives ; si l'un d'eux ne marche plus, le lien de recherche juste à côté vous mène au bon site, et vous pouvez me l'écrire pour que je le corrige.</p></details>
-      <details><summary>Et la vie privée ?</summary><p>Je ne montre que des actes de plus de 100 ans, consultables par tous aux Archives. Aucune donnée sur des personnes vivantes. Je vous conseille la même règle pour ce que vous envoyez à une IA.</p></details>
+      <details><summary>Combien de temps faut-il ?</summary><p>Je fixerai le délai à l'ouverture des commandes, après avoir chronométré les premiers arbres. Je vise moins de deux semaines.</p></details>
+      <details><summary>Et si une branche ne remonte pas ?</summary><p>Je vous le dis, avec la raison et la piste pour aller plus loin. Les conditions de remboursement partiel seront écrites avant l'ouverture des commandes.</p></details>
+      <details><summary>Est-ce que l'IA fait tout ?</summary><p>Non. Elle m'aide à lire les écritures anciennes et à traduire le latin ou l'italien. C'est moi qui cherche les registres, qui relis chaque acte sur l'image d'origine et qui décide si un lien est sûr ou seulement probable.</p></details>
+      <details><summary>Mes ancêtres viennent d'une autre région, ou de l'étranger.</summary><p>Presque tous les départements français ont mis leurs registres en ligne. Pour l'étranger, ça dépend du pays et des années : je vous dirai avant de commencer si c'est faisable.</p></details>
+      <details><summary>Je peux l'offrir ?</summary><p>Oui, c'est un cadeau fréquent. Il faudra seulement quelques informations sur la famille de la personne à qui vous l'offrez.</p></details>
+      <details><summary>Et la vie privée ?</summary><p>Les informations que vous me donnez servent uniquement à faire votre arbre. Je ne publie jamais un arbre qui contient des personnes vivantes, et je supprime vos données une fois l'arbre livré, sauf si vous me demandez de les garder.</p></details>
     </div>
   </section>
+
 </main>
 
 <footer>
   <div class="wrap">
-    <p><strong>Données personnelles.</strong> Votre adresse e-mail sert uniquement à vous envoyer les tutos et à vous prévenir de la sortie du guide. Elle n'est ni vendue ni partagée. Vous pouvez vous désinscrire à tout moment via le lien présent dans chaque e-mail, ou demander sa suppression à : <a href="mailto:ancetresia@gmail.com">ancetresia@gmail.com</a>. L'outil « Par où commencer » n'enregistre rien.</p>
+    <p><strong>Données personnelles.</strong> Votre adresse e-mail sert uniquement à vous prévenir de l'ouverture des commandes et à vous envoyer les tutos. Elle n'est ni vendue ni partagée. Vous pouvez vous désinscrire à tout moment via le lien présent dans chaque e-mail, ou demander sa suppression à : <a href="mailto:ancetresia@gmail.com">ancetresia@gmail.com</a>. L'outil « Par où commencer » n'enregistre rien.</p>
     <p><strong>Éditeur :</strong> Ancêtres &amp; IA, contact : ancetresia@gmail.com · <strong>Hébergeur :</strong> GitHub Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis</p>
     <p>Liste des communes : découpage administratif (Etalab). Liens des Archives d'après la carte « État civil en ligne » de <a href="https://francearchives.gouv.fr/fr/map/223682/">FranceArchives</a>. Cartes anciennes : <a href="https://remonterletemps.ign.fr/">Remonter le temps</a> (IGN). Polices Fraunces et Atkinson Hyperlegible, licence SIL OFL 1.1.</p>
   </div>
@@ -358,7 +429,7 @@
     var data = new FormData(form);
     fetch(form.action, { method: 'POST', body: data, mode: 'no-cors' })
       .then(function () { show(document.getElementById('sib-container'), false); show(ok, true); })
-      .catch(function () { show(err, true); btn.disabled = false; btn.textContent = 'Me prévenir'; });
+      .catch(function () { show(err, true); btn.disabled = false; btn.textContent = 'Me pré-inscrire'; });
   });
 })();
 
